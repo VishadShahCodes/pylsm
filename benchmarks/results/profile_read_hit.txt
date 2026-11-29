@@ -1,0 +1,16 @@
+         598610 function calls in 0.272 seconds
+
+   Ordered by: internal time
+   List reduced from 29 to 8 due to restriction <8>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     9460    0.044    0.000    0.044    0.000 {method 'read' of '_io.BufferedReader' objects}
+    12694    0.036    0.000    0.121    0.000 pylsm\sstable.py:205(_read_block)
+   101552    0.022    0.000    0.027    0.000 pylsm\bloom.py:49(_positions)
+    12694    0.021    0.000    0.028    0.000 pylsm\sstable.py:228(_lower_bound)
+    12694    0.019    0.000    0.047    0.000 pylsm\bloom.py:61(might_contain)
+    12694    0.019    0.000    0.228    0.000 pylsm\sstable.py:255(get)
+    20000    0.018    0.000    0.272    0.000 pylsm\db.py:173(get)
+     9460    0.013    0.000    0.013    0.000 {built-in method zlib.crc32}
+
+

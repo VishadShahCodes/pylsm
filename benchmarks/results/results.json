@@ -1,0 +1,118 @@
+{
+  "meta": {
+    "n": 500000,
+    "value_size": 100,
+    "python": "3.13.7",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "sqlite": "3.50.4"
+  },
+  "results": {
+    "PyLSM": {
+      "fill_seq": {
+        "ops_per_sec": 28600.468506606107,
+        "p50_us": 20.2,
+        "p99_us": 47.9,
+        "max_ms": 1969.9272
+      },
+      "fill_random": {
+        "ops_per_sec": 21915.302213362484,
+        "p50_us": 23.7,
+        "p99_us": 53.2,
+        "max_ms": 3644.8688
+      },
+      "write_amplification": 4.61,
+      "levels": [
+        {
+          "level": 0,
+          "files": 3,
+          "bytes": 12585036
+        },
+        {
+          "level": 1,
+          "files": 4,
+          "bytes": 8569728
+        },
+        {
+          "level": 2,
+          "files": 20,
+          "bytes": 41771403
+        }
+      ],
+      "compactions": 23,
+      "read_hit": {
+        "ops_per_sec": 39441.40246074688
+      },
+      "read_miss": {
+        "ops_per_sec": 71348.34530960061
+      },
+      "scan_100": {
+        "ops_per_sec": 3929.347193934964
+      }
+    },
+    "PyLSM (no bloom)": {
+      "fill_seq": {
+        "ops_per_sec": 37065.786359146645,
+        "p50_us": 19.9,
+        "p99_us": 43.6,
+        "max_ms": 797.0663
+      },
+      "fill_random": {
+        "ops_per_sec": 41653.10441584376,
+        "p50_us": 15.7,
+        "p99_us": 27.3,
+        "max_ms": 1344.686
+      },
+      "write_amplification": 4.58,
+      "levels": [
+        {
+          "level": 0,
+          "files": 3,
+          "bytes": 12470784
+        },
+        {
+          "level": 1,
+          "files": 4,
+          "bytes": 8491904
+        },
+        {
+          "level": 2,
+          "files": 20,
+          "bytes": 41392060
+        }
+      ],
+      "compactions": 23,
+      "read_hit": {
+        "ops_per_sec": 23026.263525763963
+      },
+      "read_miss": {
+        "ops_per_sec": 21422.574637441085
+      },
+      "scan_100": {
+        "ops_per_sec": 6415.417531702344
+      }
+    },
+    "SQLite": {
+      "fill_seq": {
+        "ops_per_sec": 21340.03540191894,
+        "p50_us": 33.5,
+        "p99_us": 159.9,
+        "max_ms": 12.2461
+      },
+      "fill_random": {
+        "ops_per_sec": 11783.735839385508,
+        "p50_us": 41.2,
+        "p99_us": 225.1,
+        "max_ms": 37.0782
+      },
+      "read_hit": {
+        "ops_per_sec": 93936.66977709862
+      },
+      "read_miss": {
+        "ops_per_sec": 102463.0057351722
+      },
+      "scan_100": {
+        "ops_per_sec": 18426.861938288806
+      }
+    }
+  }
+}
