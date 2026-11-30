@@ -113,6 +113,8 @@ On the 500k-key run the read-path fix shows up as about +10%, because block read
 ## Run it
 
 ```bash
+git clone https://github.com/VishadShahCodes/pylsm.git
+cd pylsm
 pip install -e .
 python -m pylsm ./data          # interactive shell: put / get / del / scan / stats / compact
 ```
