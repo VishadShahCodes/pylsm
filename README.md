@@ -10,6 +10,10 @@ dependencies. It has the same architecture as LevelDB, RocksDB and Cassandra's s
 engine: a write-ahead log, an in-memory memtable, immutable SSTables with bloom filters,
 and leveled compaction. It's tested against process crashes and benchmarked against SQLite.
 
+It also includes an experiment in improving itself: a small language model on a laptop
+[rewrites the compaction rule](#searching-for-a-better-compaction-rule), and a simulator and the
+real engine judge the result. The best rule cuts the longest write pause by 61% on 500,000 keys.
+
 ```python
 from pylsm import DB
 
@@ -47,11 +51,13 @@ flowchart LR
 | SSTable | [`sstable.py`](pylsm/sstable.py) | 4 KB checksummed data blocks, each with an entry-offset array for binary search, plus a sparse index, a bloom filter and a fixed footer. Written to `.tmp`, fsynced, then atomically renamed. |
 | Bloom filter | [`bloom.py`](pylsm/bloom.py) | Optimal `m`/`k` for a 1% false-positive target, using Kirsch-Mitzenmacher double hashing over one BLAKE2b digest. |
 | Manifest | [`manifest.py`](pylsm/manifest.py) | Lists the live tables per level and the oldest WAL still needed. Replacing it atomically is the commit point for every flush and compaction. |
-| Engine | [`db.py`](pylsm/db.py) | Read and write paths, leveled compaction, snapshot scans, recovery and stats. |
+| Compaction rules | [`compaction.py`](pylsm/compaction.py) | Decide which files to merge next. `leveled` is the default; `evolved` came out of the search. |
+| Engine | [`db.py`](pylsm/db.py) | Read and write paths, compaction, snapshot scans, recovery and stats. |
 
 ### Design decisions
 
 - **Leveled compaction.** L0 files overlap and are merged into L1 once there are 4 of them. From L1 down, each level is one sorted run of 2 MB files with a size limit 10 times the level above it. A point read checks at most one file per level, found by binary search. Each compaction picks its file round-robin across the key space, so no range starves.
+- **The rule chooses, the engine keeps it correct.** A compaction rule is a plain function that names files to merge. The engine then adds every other file the merge needs, so a poor rule can make PyLSM slow but can't make it return wrong data.
 - **Tombstones are dropped only when safe.** A delete marker is discarded during compaction only if no deeper level could still hold an older value it hides. Dropping it earlier would bring deleted data back.
 - **K-way merge.** Flushes, compactions and scans all share one heap merge, `O(n log k)`, where the newest source wins.
 - **Snapshot scans.** A scan pins the tables it reads with reference counts. A compaction running at the same time can retire those files but can't delete them until the scan finishes. The memtable is shared copy-on-write: the first write after a scan starts copies the dict, so the scan keeps its snapshot and nothing is copied up front.
@@ -60,12 +66,13 @@ flowchart LR
 
 ## Correctness
 
-32 tests run in CI on Linux, Windows and macOS with Python 3.10 to 3.13.
+61 tests run in CI on Linux, Windows and macOS with Python 3.10 to 3.13.
 
 - **Real process crashes.** A child process writes with `sync=True` and is killed with `os._exit(1)`, which skips `close()`, `finally` blocks and buffer flushes. On reopen every acknowledged write is present. One test does this four times in a row.
 - **Torn writes.** The WAL is cut in the middle of a 50-operation batch. Recovery keeps earlier records and drops the whole batch, never half of it.
 - **Bit flips.** Corrupting a data block, the index or the footer raises `CorruptionError` instead of returning wrong data.
 - **Model-based testing.** 30,000 random puts, overwrites, deletes and reads, with reopens mid-run, are checked step by step against a plain Python `dict`, then again after a full compaction.
+- **Hostile compaction rules.** Rules that pick files at random, pick nonsense or never stop are run against the same `dict` check, and reads stay correct.
 - **Structural checks.** Levels below L0 never overlap, L0 stays under its trigger, and a full compaction leaves no tombstones and no stale versions on disk.
 
 ```bash
@@ -99,7 +106,7 @@ Windows 11, Python 3.13.7, SQLite 3.50. Results vary by roughly ±10% between ru
 - **Random writes are about 1.9× faster than SQLite**, at a lower p99 latency. That's the LSM trade-off: a write is an append plus a dict insert, while a B-tree updates a page in place. All of PyLSM is interpreted Python, and SQLite is C.
 - **Bloom filters make missing-key reads 3.3× faster** (71k vs 21k ops/s) and hits 1.7× faster, because L0 files that don't hold the key are skipped without a disk read. The cost shows in the write columns: filters are rebuilt in Python on every flush and compaction, and write amplification is 4.6, which roughly halves write throughput. Moving `BloomFilter.build` to C would recover most of that.
 - **SQLite wins reads and scans.** Its B-tree lookup and cursor are compiled C, and a PyLSM scan has to merge the memtable, every overlapping L0 file and one run per level.
-- **Inline compaction costs tail latency.** p99 stays at 53 µs, but the worst write waited 3.6 s while a cascade of compactions ran. A background compaction thread is the usual fix (see next steps).
+- **Inline compaction costs tail latency.** p99 stays at 53 µs, but the worst write waited 3.6 s while a cascade of compactions ran. The `evolved` rule below shortens that wait, and a background compaction thread would remove most of it.
 
 **Profiling-driven fixes.** [`benchmarks/results/profile_read_hit.txt`](benchmarks/results/profile_read_hit.txt) holds the cProfile output.
 
@@ -109,6 +116,78 @@ Windows 11, Python 3.13.7, SQLite 3.50. Results vary by roughly ±10% between ru
 | Lazy, copy-on-write memtable snapshot for scans, instead of copying the memtable tail per scan | 446 scans/s | 3,929 scans/s (**8.8×**) |
 
 On the 500k-key run the read-path fix shows up as about +10%, because block reads from the OS now dominate.
+
+## Searching for a better compaction rule
+
+The weak spot above is the longest pause: one unlucky write waits while many merges run in a row.
+[`evolve/`](evolve/) looks for a rule that avoids this, following the idea of DeepMind's FunSearch
+and AlphaEvolve at laptop scale.
+
+1. `qwen3:8b`, running locally in Ollama, reads the best rules so far and writes a new one.
+2. The code is checked against a short list of allowed Python, then run in a separate process with a time limit.
+3. A simulator replays 8 write patterns and scores rewriting, longest pause, read cost and disk use.
+4. A plain number tuner adjusts the constants of good rules. The best survive to the next round.
+
+The search sees only the training workloads. The winner is picked on a second set and scored once on
+a third, held-out set.
+
+### On the real engine
+
+500,000 random writes with PyLSM's default sizes, median of 3 runs:
+
+| Rule | Longest pause | Bytes written per byte stored | Writes/s | Reads/s |
+|---|---:|---:|---:|---:|
+| `leveled` (default) | 2,459 ms | 4.61 | 33,157 | 57,073 |
+| Least overlap first (as in RocksDB) | 2,330 ms | 4.54 | 33,366 | 58,029 |
+| Paced, written by hand | 1,193 ms | 4.67 | 33,024 | 57,860 |
+| **`evolved`** | **955 ms** | 4.74 | 32,644 | 56,914 |
+
+The longest pause here is shorter than in the SQLite table because these runs are from a different
+session; compare rows only within a table.
+
+It isn't free. Over five smaller workloads (200,000 keys, quarter-size tables), `evolved` compared
+with the default gave:
+
+- longest pause **28% shorter** on average
+- tenth-longest pause **81% longer**, because the work is spread over more, smaller pauses
+- 4% more rewriting, 3% fewer writes/s and 5% fewer reads/s
+
+That's why `leveled` is still the default. To switch:
+
+```python
+from pylsm import DB, Options
+from pylsm.compaction import evolved
+
+db = DB("data", Options(compaction_policy=evolved))
+```
+
+### Did the language model help?
+
+Only a little, and not reliably. The same search was run three times with the model and three times
+with number tuning alone. Lower is better, and 1.0 is PyLSM's default (simulator, held-out workloads):
+
+| Run | With the model | Tuning only |
+|---|---:|---:|
+| 0 | **0.716** | 0.732 |
+| 1 | 0.725 | 0.725 |
+| 2 | 0.724 | 0.725 |
+
+The model found something clearly better once in three runs. Most of the gain comes from the idea of
+pacing the work, which was written by hand (0.734), and from fair measurement. `evolved` is the
+winner of run 0, with its unused lines removed.
+
+**Limits.** The simulator overstates the gain: it predicted a pause about 70% shorter, and the engine
+delivered 61% on the large run and 28% on the small ones. Three runs are too few to say how often
+the model helps. All timings are from one laptop.
+
+```bash
+pip install -e ".[dev,evolve]"
+python -m evolve.search --start paced --rounds 60 --seed 0              # needs Ollama with qwen3:8b
+python -m evolve.search --start paced --rounds 55 --seed 0 --no-model   # the comparison
+python -m evolve.finalists                                              # pick on validation, score on held-out
+python -m evolve.repeats                                                # the table above
+python benchmarks/policies.py --full --n 500000                         # the real engine
+```
 
 ## Run it
 

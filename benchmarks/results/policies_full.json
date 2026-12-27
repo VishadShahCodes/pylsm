@@ -1,0 +1,41 @@
+{
+ "n": 500000,
+ "repeats": 3,
+ "sizes": "defaults",
+ "results": {
+  "uniform": {
+   "leveled": {
+    "worst_write_ms": 2458.97,
+    "tenth_worst_write_ms": 124.52,
+    "writes_over_100ms": 15,
+    "writes_per_s": 33156.63,
+    "reads_per_s": 57072.82,
+    "write_amp": 4.61
+   },
+   "min overlap": {
+    "worst_write_ms": 2330.27,
+    "tenth_worst_write_ms": 126.82,
+    "writes_over_100ms": 15,
+    "writes_per_s": 33365.61,
+    "reads_per_s": 58028.52,
+    "write_amp": 4.54
+   },
+   "paced": {
+    "worst_write_ms": 1193.3,
+    "tenth_worst_write_ms": 127.26,
+    "writes_over_100ms": 15,
+    "writes_per_s": 33023.75,
+    "reads_per_s": 57859.91,
+    "write_amp": 4.67
+   },
+   "evolved": {
+    "worst_write_ms": 955.49,
+    "tenth_worst_write_ms": 132.1,
+    "writes_over_100ms": 15,
+    "writes_per_s": 32644.25,
+    "reads_per_s": 56913.74,
+    "write_amp": 4.74
+   }
+  }
+ }
+}

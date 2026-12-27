@@ -20,6 +20,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+evolve = ["numpy>=1.26"]
 bench = ["matplotlib>=3.8"]
 
 [project.scripts]
@@ -30,6 +31,7 @@ packages = ["pylsm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 110

@@ -1,0 +1,47 @@
+[
+ {
+  "seed": 0,
+  "model": {
+   "round": 54,
+   "train": 0.6777,
+   "validation": 0.6775,
+   "held_out": 0.7162
+  },
+  "control": {
+   "round": 0,
+   "train": 0.6906,
+   "validation": 0.703,
+   "held_out": 0.7323
+  }
+ },
+ {
+  "seed": 1,
+  "model": {
+   "round": 56,
+   "train": 0.6834,
+   "validation": 0.6968,
+   "held_out": 0.7248
+  },
+  "control": {
+   "round": 0,
+   "train": 0.6834,
+   "validation": 0.6968,
+   "held_out": 0.7248
+  }
+ },
+ {
+  "seed": 2,
+  "model": {
+   "round": 11,
+   "train": 0.6852,
+   "validation": 0.6832,
+   "held_out": 0.7236
+  },
+  "control": {
+   "round": 0,
+   "train": 0.6834,
+   "validation": 0.6968,
+   "held_out": 0.7248
+  }
+ }
+]

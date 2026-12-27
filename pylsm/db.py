@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import dataclasses
 import itertools
+import math
 import os
 import threading
 from collections import Counter
@@ -27,11 +28,14 @@ from dataclasses import dataclass
 from . import manifest, wal
 from .batch import WriteBatch
 from .common import TOMBSTONE, BytesLike, Entry, merge_newest_wins, to_bytes
+from .compaction import FileView, Policy, leveled
 from .errors import ClosedError
 from .memtable import MemTable
 from .sstable import SSTableReader, SSTableWriter
 
 _MISSING = object()
+_L0_HARD_LIMIT = 4  # times the trigger, before the default policy steps in
+_MAX_COMPACTIONS_PER_FLUSH = 1000
 
 
 @dataclass(frozen=True)
@@ -46,6 +50,7 @@ class Options:
     max_levels: int = 7
     sync: bool = False  # fsync the WAL on every write
     block_cache_blocks: int = 256  # per table
+    compaction_policy: Policy = leveled
 
 
 class DB:
@@ -65,7 +70,7 @@ class DB:
         self._lock = threading.RLock()
         self._closed = False
         self._stats: Counter = Counter()
-        self._compact_ptr: dict[int, bytes] = {}
+        self._policy_state: dict = {}
         self._wal: wal.WriteAheadLog | None = None
         self._recover()
 
@@ -83,9 +88,12 @@ class DB:
         return n
 
     def _open_table(self, number: int) -> SSTableReader:
-        return SSTableReader(
+        table = SSTableReader(
             self._table_path(number), number=number, block_cache_size=self.options.block_cache_blocks
         )
+        self._tables_made += 1
+        table.born = self._tables_made
+        return table
 
     def _save_manifest(self, log_number: int | None = None) -> None:
         if log_number is not None:
@@ -118,7 +126,9 @@ class DB:
 
         self._next_file = max([state.next_file, *(n + 1 for n in wal_numbers)])
         self._log_number = state.log_number
-        self._levels: list[list[SSTableReader]] = [[self._open_table(n) for n in level] for level in levels]
+        self._tables_made = 0
+        tables = {n: self._open_table(n) for n in sorted(live)}  # oldest first, so ages stay in order
+        self._levels: list[list[SSTableReader]] = [[tables[n] for n in level] for level in levels]
 
         self._mem = MemTable()
         for n in sorted(wal_numbers):
@@ -292,29 +302,57 @@ class DB:
         return [t for t in self._levels[level] if t.may_contain_range(lo, hi)]
 
     def _maybe_compact(self) -> None:
-        while True:
+        for _ in range(_MAX_COMPACTIONS_PER_FLUSH):
             task = self._pick_compaction()
             if task is None:
                 return
-            level, upper, lower = task
-            self._compact(level, upper, lower)
+            self._compact(*task)
 
     def _pick_compaction(self):
-        last = self.options.max_levels - 1
-        if len(self._levels[0]) >= self.options.l0_compaction_trigger:
-            upper = list(self._levels[0])
-            lo = min(t.min_key for t in upper)
-            hi = max(t.max_key for t in upper)
-            return 0, upper, self._overlapping(1, lo, hi)
-        for level in range(1, last):
-            if self._level_bytes(level) > self._level_limit(level):
-                files = self._levels[level]
-                # Round-robin through the key space so every range gets compacted.
-                ptr = self._compact_ptr.get(level)
-                pick = next((t for t in files if ptr is None or t.min_key > ptr), files[0])
-                self._compact_ptr[level] = pick.max_key
-                return level, [pick], self._overlapping(level + 1, pick.min_key, pick.max_key)
-        return None
+        """Ask the policy what to merge, then add every file the merge needs to stay correct."""
+        trigger, last = self.options.l0_compaction_trigger, self.options.max_levels - 1
+        policy = self.options.compaction_policy
+        if len(self._levels[0]) >= trigger * _L0_HARD_LIMIT:
+            policy = leveled  # reads check every L0 file, so never let them pile up without end
+        limits = [trigger, *(self._level_limit(i) for i in range(1, last)), math.inf]
+        choice = policy(self._views(), limits, self._policy_state)
+        if choice is None:
+            return None
+        level, picked = choice
+        files = self._levels[level] if 0 <= level < last else []
+        index = {i for i in picked if 0 <= i < len(files)}
+        if not index:
+            return None
+        if level == 0:
+            index = self._close_over_older(index)
+        upper = [files[i] for i in sorted(index)]
+        lo, hi = min(t.min_key for t in upper), max(t.max_key for t in upper)
+        return level, upper, self._overlapping(level + 1, lo, hi)
+
+    def _views(self) -> list[list[FileView]]:
+        views = []
+        for i, level in enumerate(self._levels):
+            files = []
+            for t in level:
+                below = self._overlapping(i + 1, t.min_key, t.max_key) if i + 1 < len(self._levels) else ()
+                overlap = sum(u.file_size for u in below)
+                age = self._tables_made - t.born + 1
+                files.append(FileView(t.file_size, overlap, age, t.min_key, t.max_key))
+            views.append(files)
+        return views
+
+    def _close_over_older(self, index: set[int]) -> set[int]:
+        """Grow an L0 selection until no older file it overlaps is left behind.
+
+        Reads trust L0 over L1. Moving a newer value down past an older one in L0 would
+        bring the older value back.
+        """
+        files, index = self._levels[0], set(index)
+        for i in range(len(files)):  # newest first, so one pass is enough
+            older = files[i]
+            if any(k < i and older.may_contain_range(files[k].min_key, files[k].max_key) for k in index):
+                index.add(i)
+        return index
 
     def _compact(self, level: int, upper: list[SSTableReader], lower: list[SSTableReader]) -> None:
         out_level = level + 1

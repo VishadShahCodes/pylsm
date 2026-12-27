@@ -1,0 +1,465 @@
+{
+ "leveled (PyLSM default)": {
+  "train": 1.0,
+  "validation": 1.0,
+  "held_out": {
+   "score": 1.0,
+   "workloads": {
+    "uniform": {
+     "write_amp": 6.59,
+     "worst_pause": 24.45,
+     "space_amp": 1.09,
+     "read_checks": 1.36,
+     "score": 1.0
+    },
+    "skewed": {
+     "write_amp": 2.2,
+     "worst_pause": 6.52,
+     "space_amp": 1.13,
+     "read_checks": 1.05,
+     "score": 1.0
+    },
+    "ordered": {
+     "write_amp": 5.62,
+     "worst_pause": 36.46,
+     "space_amp": 1.01,
+     "read_checks": 1.84,
+     "score": 1.0
+    },
+    "hot_range": {
+     "write_amp": 5.44,
+     "worst_pause": 29.59,
+     "space_amp": 1.09,
+     "read_checks": 1.32,
+     "score": 1.0
+    },
+    "moving_hotspot": {
+     "write_amp": 4.17,
+     "worst_pause": 16.56,
+     "space_amp": 1.05,
+     "read_checks": 1.16,
+     "score": 1.0
+    },
+    "mixed": {
+     "write_amp": 4.5,
+     "worst_pause": 17.59,
+     "space_amp": 1.03,
+     "read_checks": 1.13,
+     "score": 1.0
+    },
+    "uniform_other_shape": {
+     "write_amp": 6.66,
+     "worst_pause": 26.95,
+     "space_amp": 1.43,
+     "read_checks": 3.13,
+     "score": 1.0
+    },
+    "mixed_other_shape": {
+     "write_amp": 4.25,
+     "worst_pause": 19.85,
+     "space_amp": 1.03,
+     "read_checks": 1.47,
+     "score": 1.0
+    }
+   }
+  }
+ },
+ "min overlap (RocksDB style)": {
+  "train": 0.9069,
+  "validation": 0.9034,
+  "held_out": {
+   "score": 0.9332035548301717,
+   "workloads": {
+    "uniform": {
+     "write_amp": 6.43,
+     "worst_pause": 23.86,
+     "space_amp": 1.13,
+     "read_checks": 1.37,
+     "score": 0.9876
+    },
+    "skewed": {
+     "write_amp": 2.18,
+     "worst_pause": 5.98,
+     "space_amp": 1.14,
+     "read_checks": 1.05,
+     "score": 0.9696
+    },
+    "ordered": {
+     "write_amp": 5.15,
+     "worst_pause": 18.28,
+     "space_amp": 1.02,
+     "read_checks": 1.9,
+     "score": 0.7916
+    },
+    "hot_range": {
+     "write_amp": 5.45,
+     "worst_pause": 24.66,
+     "space_amp": 1.1,
+     "read_checks": 1.29,
+     "score": 0.944
+    },
+    "moving_hotspot": {
+     "write_amp": 4.42,
+     "worst_pause": 13.65,
+     "space_amp": 1.07,
+     "read_checks": 1.19,
+     "score": 0.9722
+    },
+    "mixed": {
+     "write_amp": 4.34,
+     "worst_pause": 15.77,
+     "space_amp": 1.04,
+     "read_checks": 1.19,
+     "score": 0.9649
+    },
+    "uniform_other_shape": {
+     "write_amp": 6.51,
+     "worst_pause": 23.51,
+     "space_amp": 1.43,
+     "read_checks": 3.11,
+     "score": 0.9501
+    },
+    "mixed_other_shape": {
+     "write_amp": 3.99,
+     "worst_pause": 14.65,
+     "space_amp": 1.04,
+     "read_checks": 1.57,
+     "score": 0.9019
+    }
+   }
+  }
+ },
+ "oldest first": {
+  "train": 1.1489,
+  "validation": 1.2013,
+  "held_out": {
+   "score": 1.1062821597825094,
+   "workloads": {
+    "uniform": {
+     "write_amp": 8.49,
+     "worst_pause": 35.41,
+     "space_amp": 1.0,
+     "read_checks": 1.0,
+     "score": 1.1536
+    },
+    "skewed": {
+     "write_amp": 2.69,
+     "worst_pause": 9.95,
+     "space_amp": 1.02,
+     "read_checks": 1.01,
+     "score": 1.2058
+    },
+    "ordered": {
+     "write_amp": 7.72,
+     "worst_pause": 29.76,
+     "space_amp": 1.0,
+     "read_checks": 1.45,
+     "score": 1.019
+    },
+    "hot_range": {
+     "write_amp": 8.63,
+     "worst_pause": 39.4,
+     "space_amp": 1.01,
+     "read_checks": 1.03,
+     "score": 1.2379
+    },
+    "moving_hotspot": {
+     "write_amp": 4.19,
+     "worst_pause": 12.21,
+     "space_amp": 1.0,
+     "read_checks": 0.88,
+     "score": 0.8609
+    },
+    "mixed": {
+     "write_amp": 4.71,
+     "worst_pause": 22.44,
+     "space_amp": 1.02,
+     "read_checks": 0.93,
+     "score": 1.0528
+    },
+    "uniform_other_shape": {
+     "write_amp": 9.93,
+     "worst_pause": 45.53,
+     "space_amp": 1.07,
+     "read_checks": 2.68,
+     "score": 1.2933
+    },
+    "mixed_other_shape": {
+     "write_amp": 4.83,
+     "worst_pause": 24.63,
+     "space_amp": 1.0,
+     "read_checks": 1.3,
+     "score": 1.0907
+    }
+   }
+  }
+ },
+ "largest first": {
+  "train": 1.1582,
+  "validation": 1.2022,
+  "held_out": {
+   "score": 1.1131415439910277,
+   "workloads": {
+    "uniform": {
+     "write_amp": 8.49,
+     "worst_pause": 35.41,
+     "space_amp": 1.0,
+     "read_checks": 1.0,
+     "score": 1.1536
+    },
+    "skewed": {
+     "write_amp": 2.69,
+     "worst_pause": 9.95,
+     "space_amp": 1.02,
+     "read_checks": 1.01,
+     "score": 1.2058
+    },
+    "ordered": {
+     "write_amp": 7.72,
+     "worst_pause": 29.76,
+     "space_amp": 1.0,
+     "read_checks": 1.45,
+     "score": 1.019
+    },
+    "hot_range": {
+     "write_amp": 8.64,
+     "worst_pause": 39.4,
+     "space_amp": 1.01,
+     "read_checks": 1.05,
+     "score": 1.2433
+    },
+    "moving_hotspot": {
+     "write_amp": 4.19,
+     "worst_pause": 12.21,
+     "space_amp": 1.0,
+     "read_checks": 0.88,
+     "score": 0.8609
+    },
+    "mixed": {
+     "write_amp": 5.31,
+     "worst_pause": 22.44,
+     "space_amp": 1.0,
+     "read_checks": 0.89,
+     "score": 1.0924
+    },
+    "uniform_other_shape": {
+     "write_amp": 9.99,
+     "worst_pause": 45.9,
+     "space_amp": 1.07,
+     "read_checks": 2.66,
+     "score": 1.2964
+    },
+    "mixed_other_shape": {
+     "write_amp": 5.06,
+     "worst_pause": 23.6,
+     "space_amp": 1.0,
+     "read_checks": 1.3,
+     "score": 1.0971
+    }
+   }
+  }
+ },
+ "paced (hand-written)": {
+  "train": 0.7053,
+  "validation": 0.6992,
+  "held_out": {
+   "score": 0.733613240719267,
+   "workloads": {
+    "uniform": {
+     "write_amp": 6.57,
+     "worst_pause": 7.85,
+     "space_amp": 1.5,
+     "read_checks": 1.68,
+     "score": 0.7649
+    },
+    "skewed": {
+     "write_amp": 2.13,
+     "worst_pause": 2.68,
+     "space_amp": 1.15,
+     "read_checks": 1.07,
+     "score": 0.7586
+    },
+    "ordered": {
+     "write_amp": 5.2,
+     "worst_pause": 7.97,
+     "space_amp": 1.02,
+     "read_checks": 1.89,
+     "score": 0.6185
+    },
+    "hot_range": {
+     "write_amp": 5.38,
+     "worst_pause": 8.0,
+     "space_amp": 1.27,
+     "read_checks": 1.54,
+     "score": 0.7037
+    },
+    "moving_hotspot": {
+     "write_amp": 4.65,
+     "worst_pause": 6.37,
+     "space_amp": 1.08,
+     "read_checks": 1.25,
+     "score": 0.7988
+    },
+    "mixed": {
+     "write_amp": 4.42,
+     "worst_pause": 7.92,
+     "space_amp": 1.06,
+     "read_checks": 1.26,
+     "score": 0.8007
+    },
+    "uniform_other_shape": {
+     "write_amp": 6.72,
+     "worst_pause": 7.56,
+     "space_amp": 1.34,
+     "read_checks": 3.26,
+     "score": 0.6864
+    },
+    "mixed_other_shape": {
+     "write_amp": 4.12,
+     "worst_pause": 7.62,
+     "space_amp": 1.04,
+     "read_checks": 1.63,
+     "score": 0.7567
+    }
+   }
+  }
+ },
+ "paced, numbers tuned (no model)": {
+  "train": 0.6906,
+  "validation": 0.703,
+  "held_out": {
+   "score": 0.7322780600353013,
+   "workloads": {
+    "uniform": {
+     "write_amp": 6.15,
+     "worst_pause": 8.82,
+     "space_amp": 1.61,
+     "read_checks": 1.73,
+     "score": 0.7823
+    },
+    "skewed": {
+     "write_amp": 2.13,
+     "worst_pause": 3.63,
+     "space_amp": 1.19,
+     "read_checks": 1.08,
+     "score": 0.837
+    },
+    "ordered": {
+     "write_amp": 5.54,
+     "worst_pause": 5.98,
+     "space_amp": 1.03,
+     "read_checks": 2.06,
+     "score": 0.5925
+    },
+    "hot_range": {
+     "write_amp": 5.27,
+     "worst_pause": 6.0,
+     "space_amp": 1.22,
+     "read_checks": 1.66,
+     "score": 0.6475
+    },
+    "moving_hotspot": {
+     "write_amp": 4.85,
+     "worst_pause": 5.16,
+     "space_amp": 1.18,
+     "read_checks": 1.39,
+     "score": 0.7858
+    },
+    "mixed": {
+     "write_amp": 4.76,
+     "worst_pause": 5.93,
+     "space_amp": 1.04,
+     "read_checks": 1.31,
+     "score": 0.7607
+    },
+    "uniform_other_shape": {
+     "write_amp": 6.68,
+     "worst_pause": 10.04,
+     "space_amp": 1.56,
+     "read_checks": 3.23,
+     "score": 0.7556
+    },
+    "mixed_other_shape": {
+     "write_amp": 4.51,
+     "worst_pause": 5.87,
+     "space_amp": 1.04,
+     "read_checks": 1.67,
+     "score": 0.7286
+    }
+   }
+  },
+  "run": "paced_control_0",
+  "round": 0,
+  "idea": null,
+  "code": "def pick(levels, limits, state):\n    \"\"\"Hand-written: spread the work over many flushes instead of one long cascade.\"\"\"\n    newest = levels[0]\n    if newest and newest[0].age == 1:\n        state['spent'] = 0\n        state['unit'] = max((f.size for f in newest))\n    spent, unit = (state.get('spent', 0), state.get('unit', 1))\n    budget = 5 * unit\n    if len(newest) >= limits[0]:\n        cost = sum((f.size for f in newest)) + max((f.overlap for f in newest))\n        if spent == 0 or spent + cost <= budget:\n            state['spent'] = spent + cost\n            return (0, list(range(len(newest))))\n    fullest, choice = (0.178, None)\n    for level in range(1, len(levels) - 1):\n        files = levels[level]\n        full = sum((f.size for f in files)) / limits[level]\n        if files and full > fullest:\n            i = min(range(len(files)), key=lambda i: files[i].overlap / files[i].size)\n            fullest, choice = (full, (level, [i], files[i].size + files[i].overlap))\n    if choice and (spent + choice[2] <= budget or fullest > 4):\n        state['spent'] = spent + choice[2]\n        return (choice[0], choice[1])\n    return None\n"
+ },
+ "evolved with the model": {
+  "train": 0.6777,
+  "validation": 0.6775,
+  "held_out": {
+   "score": 0.7162423227999521,
+   "workloads": {
+    "uniform": {
+     "write_amp": 6.42,
+     "worst_pause": 6.95,
+     "space_amp": 1.55,
+     "read_checks": 1.7,
+     "score": 0.7349
+    },
+    "skewed": {
+     "write_amp": 2.11,
+     "worst_pause": 2.75,
+     "space_amp": 1.18,
+     "read_checks": 1.09,
+     "score": 0.7651
+    },
+    "ordered": {
+     "write_amp": 5.06,
+     "worst_pause": 6.97,
+     "space_amp": 1.03,
+     "read_checks": 2.04,
+     "score": 0.5975
+    },
+    "hot_range": {
+     "write_amp": 5.49,
+     "worst_pause": 7.0,
+     "space_amp": 1.23,
+     "read_checks": 1.55,
+     "score": 0.6808
+    },
+    "moving_hotspot": {
+     "write_amp": 4.59,
+     "worst_pause": 5.71,
+     "space_amp": 1.15,
+     "read_checks": 1.27,
+     "score": 0.7766
+    },
+    "mixed": {
+     "write_amp": 4.51,
+     "worst_pause": 6.86,
+     "space_amp": 1.09,
+     "read_checks": 1.24,
+     "score": 0.7743
+    },
+    "uniform_other_shape": {
+     "write_amp": 6.59,
+     "worst_pause": 7.3,
+     "space_amp": 1.48,
+     "read_checks": 3.26,
+     "score": 0.6806
+    },
+    "mixed_other_shape": {
+     "write_amp": 4.21,
+     "worst_pause": 6.84,
+     "space_amp": 1.07,
+     "read_checks": 1.62,
+     "score": 0.7398
+    }
+   }
+  },
+  "run": "paced_model_0",
+  "round": 54,
+  "idea": "Let a level go over its limit for a while when every available merge is expensive.",
+  "code": "def pick(levels, limits, state):\n    newest = levels[0]\n    if newest and newest[0].age == 1:\n        state['spent'] = 0\n        state['unit'] = max((f.size for f in newest))\n    spent, unit = (state.get('spent', 0), state.get('unit', 1))\n    budget = 6 * unit + max(0, 1 * unit - spent)\n    if len(newest) >= limits[0]:\n        cost = sum((f.size for f in newest)) + max((f.overlap for f in newest))\n        if spent == 0 or spent + cost <= budget:\n            state['spent'] = spent + cost\n            return (0, list(range(len(newest))))\n    fullest, choice = (0.605, None)\n    for level in range(1, len(levels) - 1):\n        files = levels[level]\n        full = sum((f.size for f in files)) / limits[level]\n        behind = (limits[level] - sum((f.size for f in files))) / limits[level]\n        if files and full > fullest:\n            i = min(range(len(files)), key=lambda i: (files[i].overlap / files[i].size, files[i].age))\n            merge_cost = files[i].size + files[i].overlap\n            if spent + merge_cost <= budget or (full > 2 and merge_cost < 1.2 * (files[i].size + files[i].overlap)):\n                fullest, choice = (full, (level, [i], merge_cost))\n    if choice and (spent + choice[2] <= budget or fullest > 3):\n        state['spent'] = spent + choice[2]\n        return (choice[0], choice[1])\n    return None\n"
+ }
+}

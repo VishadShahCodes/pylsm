@@ -148,6 +148,7 @@ class SSTableReader:
     def __init__(self, path: str, *, number: int = 0, block_cache_size: int = 64) -> None:
         self.path = path
         self.number = number
+        self.born = 0  # creation order, set by the engine; compaction policies use it as the age
         self.refs = 0  # open scans holding this table
         self.obsolete = False  # replaced by a compaction; delete when refs hits 0
         self.bloom_negatives = 0
